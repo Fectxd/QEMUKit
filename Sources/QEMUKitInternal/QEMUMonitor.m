@@ -222,6 +222,25 @@ qapi_enum_handler_registry qapi_enum_handler_registry_data = {
     });
 }
 
+- (void)qmpExecute:(NSString *)command arguments:(nullable NSDictionary *)arguments withCompletion:(void (^ _Nullable)(NSError * _Nullable))completion {
+    dispatch_async(self.monitorQueue, ^{
+        NSMutableDictionary *cmd = [NSMutableDictionary dictionaryWithObject:command forKey:@"execute"];
+        if (arguments) {
+            cmd[@"arguments"] = arguments;
+        }
+        Error *qerr = NULL;
+        NSError *err;
+        qmp_rpc_call((__bridge CFDictionaryRef)cmd, NULL, &qerr, (__bridge void *)self);
+        if (qerr != NULL) {
+            err = [self errorForQerror:qerr];
+            error_free(qerr);
+        }
+        if (completion) {
+            completion(err);
+        }
+    });
+}
+
 - (void)qmpHmpCommand:(NSString *)cmd completion:(void (^)(NSString * _Nullable, NSError * _Nullable))completion {
     dispatch_async(self.monitorQueue, ^{
         Error *qerr = NULL;
