@@ -39,6 +39,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Execute an arbitrary QMP command (UTM fork: used for multi-touch input-send-event)
 - (void)qmpExecute:(NSString *)command arguments:(nullable NSDictionary *)arguments withCompletion:(void (^ _Nullable)(NSError * _Nullable))completion;
+/// Execute a QMP command and return its "return" object (UTM fork)
+- (void)qmpExecute:(NSString *)command arguments:(nullable NSDictionary *)arguments withResult:(void (^)(NSDictionary * _Nullable result, NSError * _Nullable error))completion;
 - (void)sendKeysRaw:(NSArray<NSNumber *> *)keysRaw holdTime:(NSInteger)holdTime withCompletion:(void (^)(NSError * _Nullable))completion;
 
 @end
